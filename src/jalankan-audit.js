@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { auditSof } from './audit.js';
-import { bacaSof } from './baca-sof.js';
+import { bacaSof } from './baca-berkas.js';
 
 const folder = new URL('../contoh/', import.meta.url);
 const kasus = JSON.parse(await readFile(new URL('kasus.json', folder), 'utf8'));

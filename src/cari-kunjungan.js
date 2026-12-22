@@ -1,5 +1,5 @@
 // Mencari kunjungan kapal di data yang sudah diambil dengan "npm run kunjungan".
-import { readdir, readFile } from 'node:fs/promises';
+// Berjalan di browser maupun Node.js, jadi tidak boleh memakai modul node:*.
 
 const HARI = 86_400_000;
 export const JARAK_HARI = 3;
@@ -19,33 +19,20 @@ function jarakHuruf(a, b) {
   return baris[b.length];
 }
 
-export async function muatKunjungan(folderData, berkasSimulasi) {
-  const semua = [];
-  const tambah = async (url, pelabuhan, simulasi) => {
-    for (const e of JSON.parse(await readFile(url, 'utf8'))) semua.push({ e, pelabuhan, simulasi });
-  };
-  const nama = await readdir(folderData).catch((e) => { if (e.code === 'ENOENT') return []; throw e; });
-  for (const n of nama.filter((x) => /^kunjungan-.+\.json$/.test(x))) {
-    await tambah(new URL(n, folderData), n.slice(10, -5).replace(/-/g, ' ').replace(/\b[a-z]/g, (h) => h.toUpperCase()), false);
-  }
-  await tambah(berkasSimulasi, 'Balikpapan', true);
-  return semua;
-}
-
 export function cariKunjungan(semua, kapal, tibaSof) {
   const dicari = rapikanNama(kapal);
   const acuan = Date.parse(tibaSof);
   if (!dicari || Number.isNaN(acuan)) return [];
+  const jarak = (k) => Math.abs(Date.parse(k.tiba) - acuan);
   return semua
-    .filter(({ e }) => Math.abs(Date.parse(e.start) - acuan) <= JARAK_HARI * HARI)
-    .map(({ e, pelabuhan, simulasi }) => {
-      const nama = rapikanNama(e.vessel?.name);
+    .filter((k) => jarak(k) <= JARAK_HARI * HARI)
+    .map((k) => {
+      const nama = rapikanNama(k.kapal);
       const sama = nama === dicari;
-      const mirip = sama || (Math.min(nama.length, dicari.length) >= 5 && jarakHuruf(nama, dicari) <= 2);
-      return { mirip, sama, kapal: e.vessel?.name, mmsi: e.vessel?.ssvid, pelabuhan, simulasi, tiba: e.start, berangkat: e.end };
+      return { ...k, sama, mirip: sama || (Math.min(nama.length, dicari.length) >= 5 && jarakHuruf(nama, dicari) <= 2) };
     })
     .filter((k) => k.mirip)
-    .sort((a, b) => b.sama - a.sama || Math.abs(Date.parse(a.tiba) - acuan) - Math.abs(Date.parse(b.tiba) - acuan))
+    .sort((a, b) => b.sama - a.sama || jarak(a) - jarak(b))
     .slice(0, 8)
     .map(({ mirip, ...k }) => k);
 }

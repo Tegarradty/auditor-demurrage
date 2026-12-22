@@ -4,6 +4,12 @@ Membandingkan waktu di Statement of Facts (SOF) dengan data AIS, lalu menghitung
 
 Proyek portofolio independen, tidak berafiliasi dengan perusahaan mana pun. Semua contoh SOF adalah data simulasi.
 
+**Demo:** https://tegarradty.github.io/auditor-demurrage/ (data simulasi)
+
+## Privasi
+SOF adalah dokumen komersial, jadi PDF dibaca dan dihitung di browser pengguna. Tidak ada server yang menerima dokumen.
+Halaman ini memakai Content Security Policy yang melarang browser mengirim data ke situs lain, dan tetap bekerja tanpa internet setelah terbuka.
+
 ## Contoh hasil
 ```
 MT CONTOH TIGA (dibaca dari sof-3-tidak-cocok.pdf)
@@ -56,6 +62,8 @@ Balikpapan punya kunjungan tanker terbanyak pada November 2026:
 - [x] Pilih baris secara manual untuk format yang tidak dikenal
 - [ ] Baca SOF hasil scan
 - [x] Tampilan web
+- [x] PDF diproses di browser
+- [ ] Potongan waktu hujan dan penghentian lain
 
 ## Uji format
 `npm run ukur` membaca 5 format SOF simulasi (20 jam penting): 16 terbaca otomatis, 4 ditanyakan ke user, 0 salah.
@@ -69,3 +77,9 @@ Contohnya buatan sendiri, jadi angka ini belum mewakili SOF asli.
 ## Sumber data
 - [Global Fishing Watch](https://globalfishingwatch.org), untuk pemakaian non-komersial
 - [Open Waters AIS](https://openwaters.io/ais/)
+
+## Memperbarui demo
+```
+npm run bangun
+```
+Perintah ini menyiapkan folder `docs` untuk GitHub Pages. Isinya hanya data simulasi.

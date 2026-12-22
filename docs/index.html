@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Aturan ini membuat browser menolak pengiriman data ke situs lain -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lDLT6l18hIlAwqloL8OT4NjN9XeY2cMiLnrcHvusIa4='; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Auditor Demurrage</title>
+<link rel="stylesheet" href="gaya.css">
+<script type="importmap">{"imports":{"unpdf":"./pustaka/unpdf/index.mjs","unpdf/pdfjs":"./pustaka/unpdf/pdfjs.mjs"}}</script>
+</head>
+<body>
+<header>
+  <h1>Auditor Demurrage</h1>
+  <p>Bandingkan jam di Statement of Facts dengan jejak AIS kapal, lalu lihat berapa nilai denda yang perlu dicek.</p>
+</header>
+<main>
+  <section class="sumber" aria-label="Pilih SOF">
+    <div class="contoh"><span>Contoh simulasi</span><div id="daftar-contoh"></div></div>
+    <label class="unggah" for="berkas">Unggah SOF (PDF)<input id="berkas" type="file" accept="application/pdf"></label>
+  </section>
+  <p class="privasi">PDF diproses di browser ini dan tidak dikirim ke mana pun. Buktikan sendiri: setelah halaman terbuka, matikan internet, lalu unggah SOF. Belum punya SOF? Unduh contoh <a href="contoh/sof-3-tidak-cocok.pdf" download>format tabel</a> atau <a href="contoh/sof-5-format-22-kotak.pdf" download>format kotak</a>.</p>
+  <p id="pesan" role="status" hidden></p>
+  <div id="arti" hidden></div>
+
+  <section id="hasil" aria-live="polite" hidden>
+    <div class="putusan"><p id="status"></p><p id="selisih"></p><p id="alasan"></p></div>
+    <div id="garis"></div>
+    <ul class="kunci"><li class="tunggu">Masa tunggu</li><li class="laytime">Laytime terpakai</li><li class="denda">Demurrage</li></ul>
+  </section>
+
+  <form id="form" novalidate>
+    <section>
+      <h2>Waktu kejadian</h2>
+      <p class="bantuan">Cek hasil bacaan PDF dan perbaiki kalau ada yang salah.</p>
+      <div id="saran" role="status"></div>
+      <details id="pilih" hidden><summary>Semua baris waktu di PDF</summary><p>Tentukan sendiri baris mana yang dipakai kalau hasil otomatisnya kosong atau salah.</p><div id="baris"></div></details>
+      <div class="cari"><label>Nama kapal<input id="kapal" type="text" maxlength="100" autocomplete="off"></label><button type="button" id="cari">Cari di data AIS</button></div>
+      <div id="kandidat" role="status"></div>
+      <div class="gulir"><table>
+        <thead><tr><th>Kejadian</th><th>Menurut SOF</th><th>Menurut AIS</th></tr></thead>
+        <tbody>
+          <tr><th><label for="sof-tiba">Tiba</label></th><td data-sumber="Menurut SOF"><input id="sof-tiba" type="datetime-local"><small></small></td><td data-sumber="Menurut AIS"><input id="ais-tiba" type="datetime-local" aria-label="Tiba menurut AIS"><small></small></td></tr>
+          <tr><th><label for="sof-nor">NOR dikirim</label></th><td data-sumber="Menurut SOF"><input id="sof-nor" type="datetime-local"><small></small></td><td class="kosong">tidak terlihat di AIS</td></tr>
+          <tr><th><label for="sof-selesai">Akhir laytime</label></th><td data-sumber="Menurut SOF"><input id="sof-selesai" type="datetime-local"><small></small></td><td class="kosong">tidak terlihat di AIS</td></tr>
+          <tr><th><label for="sof-berangkat">Berangkat</label></th><td data-sumber="Menurut SOF"><input id="sof-berangkat" type="datetime-local"><small></small></td><td data-sumber="Menurut AIS"><input id="ais-berangkat" type="datetime-local" aria-label="Berangkat menurut AIS"><small></small></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>Ketentuan kontrak</h2>
+      <div class="kontrak">
+        <label>Laytime (jam)<input id="laytimeJam" type="number" min="0" step="any"></label>
+        <label>Masa tunggu setelah NOR (jam)<input id="tungguJam" type="number" min="0" step="any"></label>
+        <label>Denda per hari (US$)<input id="dendaPerHari" type="number" min="0" step="any"></label>
+        <label>Zona waktu pelabuhan<select id="zona"><option value="">Pilih zona</option><option value="+07:00">WIB (UTC+7) Jakarta</option><option value="+08:00">WITA (UTC+8) Balikpapan</option><option value="+09:00">WIT (UTC+9) Ambon</option></select></label>
+      </div>
+      <button type="submit">Hitung selisih</button>
+      <p id="kurang" role="alert"></p>
+    </section>
+  </form>
+</main>
+<footer>Proyek portofolio independen. Hasilnya penanda untuk diperiksa, bukan bukti kesalahan. Data contoh adalah simulasi.<span id="sumber-ais" hidden> Riwayat kunjungan kapal: <a href="https://globalfishingwatch.org">Global Fishing Watch</a>.</span></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

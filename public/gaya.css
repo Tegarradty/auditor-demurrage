@@ -58,6 +58,10 @@ a{color:var(--laut)}
 #pilih{margin:0 0 14px;padding:12px 14px;border:1px solid var(--garis);border-radius:4px}#pilih summary{cursor:pointer;min-height:28px}#pilih p{margin:6px 0;color:var(--redup)}
 .pilihan{display:grid;grid-template-columns:150px minmax(0,1fr) 160px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--garis)}
 .pilihan span:first-child{color:var(--redup);font-variant-numeric:tabular-nums}.pilihan span{overflow-wrap:anywhere}
+.privasi{margin:0 0 16px;color:var(--redup);max-width:80ch}
+#saran button{display:block;width:100%;text-align:left;margin:0 0 8px;border-color:var(--laut)}
+#kurang{margin:10px 0 0;color:var(--suar)}
+input.belum,select.belum{border:2px solid var(--suar)}
 .basi{opacity:.45}
 .kontrak{display:grid;gap:12px;margin:12px 0 18px}
 .kontrak label{color:var(--redup)}

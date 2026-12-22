@@ -1,7 +1,7 @@
 // npm run ukur -> menghitung berapa jam penting yang terbaca benar di tiap contoh format
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bacaSof } from './baca-sof.js';
+import { bacaSof } from './baca-berkas.js';
 
 export async function ukurFormat(folder = new URL('../contoh/format/', import.meta.url)) {
   const hasil = [];

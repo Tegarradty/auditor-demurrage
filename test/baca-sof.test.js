@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { bacaSof, uraikanSof } from '../src/baca-sof.js';
+import { bacaSof } from '../src/baca-berkas.js';
+import { uraikanSof } from '../src/baca-sof.js';
 
 const folder = new URL('../contoh/', import.meta.url);
 const kasus = JSON.parse(await readFile(new URL('kasus.json', folder), 'utf8'));

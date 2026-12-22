@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { auditSof } from '../src/audit.js';
-import { cariKunjungan, muatKunjungan, rapikanNama } from '../src/cari-kunjungan.js';
+import { cariKunjungan, rapikanNama } from '../src/cari-kunjungan.js';
+import { muatKunjungan } from '../src/muat-kunjungan.js';
 
 const simulasi = new URL('../contoh/kunjungan-simulasi.json', import.meta.url);
 const kasus = JSON.parse(await readFile(new URL('../contoh/kasus.json', import.meta.url), 'utf8'));
 const semua = await muatKunjungan(new URL('../tidak-ada/', import.meta.url), simulasi);
-const v = (name, start) => ({ e: { start, end: start, vessel: { name, ssvid: '1' } }, pelabuhan: 'X', simulasi: false });
+const v = (name, start) => ({ kapal: name, tiba: start, berangkat: start, pelabuhan: 'X', simulasi: false });
 
 test('penulisan nama kapal disamakan', () => {
   for (const n of ['MT CONTOH TIGA', 'M.T. Contoh-Tiga', 'MT.CONTOH TIGA', 'CONTOH TIGA']) assert.equal(rapikanNama(n), 'CONTOHTIGA');

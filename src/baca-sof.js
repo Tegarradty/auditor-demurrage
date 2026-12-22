@@ -1,6 +1,5 @@
+// Berjalan di browser maupun Node.js, jadi tidak boleh memakai modul node:*.
 // Membaca SOF dari PDF berisi teks (bukan hasil scan) menjadi jam-jam penting.
-import { readFile } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
 import { getDocumentProxy } from 'unpdf';
 import { cariKejadian, urutanTanggal } from './waktu-teks.js';
 
@@ -53,8 +52,6 @@ export function keBarisTeks(potongan) {
 }
 
 // Formulir kotak: judul di atas, isi di bawahnya. Istilahnya mengikuti formulir SOF standar.
-// Formulir umum tidak punya kotak selang, jadi user yang menentukan akhir laytime sesuai kontraknya.
-const KOTAK_LAIN = /(commenced|completed|connected|on board|granted|available)\b/i;
 const KOTAK = [
   { kunci: 'tiba', pola: /vessel arrived (at anchorage|on roads)/i },
   { kunci: 'nor', pola: /notice of readiness tendered/i },
@@ -68,33 +65,39 @@ function isiKotak(potongan, judul) {
   return potongan
     .filter((p) => p !== judul && p.halaman === judul.halaman && judul.y - p.y > 3 && judul.y - p.y < 30
       && p.x > judul.x - 12 && p.x < judul.x + 90 && !/^\d{1,2}\.\s/.test(p.teks))
-    .sort((a, b) => b.y - a.y || Math.abs(a.x - judul.x) - Math.abs(b.x - judul.x))[0]?.teks ?? null;
+    .sort((a, b) => b.y - a.y || Math.abs(a.x - judul.x) - Math.abs(b.x - judul.x))[0] ?? null;
 }
 
 // Tanggal di formulir kotak biasanya tahun-bulan-tanggal-jam, misalnya 1975-03-15-0800, tapi gaya lain juga dicoba.
 export function uraikanKotak(potongan, zona, urutan) {
   const hasil = { kapal: null, zona, sof: {}, kejadian: [], peringatan: [] };
+  const terpakai = new Set();
   const judulKapal = potongan.find((p) => JUDUL_KAPAL.test(p.teks));
-  if (judulKapal) hasil.kapal = isiKotak(potongan, judulKapal);
+  if (judulKapal) hasil.kapal = isiKotak(potongan, judulKapal)?.teks ?? null;
   for (const { kunci, pola } of KOTAK) {
     for (const judul of potongan.filter((p) => pola.test(p.teks))) {
-      const isi = isiKotak(potongan, judul);
+      const kotak = isiKotak(potongan, judul);
+      const isi = kotak?.teks;
       if (!isi || /^(n\/?a|nil|-+)$/i.test(isi)) continue; // memang sengaja dikosongkan
       const nama = judul.teks.replace(/^\d{1,2}\.\s*/, '');
       const [k] = cariKejadian([`${isi} ${nama}`], urutan).kejadian;
       if (!k) { hasil.peringatan.push(`Isi kotak "${nama}" tidak dikenali: "${isi}"`); continue; }
       const waktu = `${k.waktu}:00${zona}`;
+      terpakai.add(kotak);
       hasil.kejadian.push({ waktu, teks: nama, kunci });
       // Kapal yang memuat lalu membongkar punya dua kotak selang. Yang terakhir dipakai.
       if (!hasil.sof[kunci] || (kunci === 'selesai' && waktu > hasil.sof[kunci])) hasil.sof[kunci] = waktu;
     }
   }
-  // Kotak lain yang berisi waktu tetap ditampilkan supaya bisa dipilih user.
-  for (const judul of potongan.filter((p) => KOTAK_LAIN.test(p.teks) && !KOTAK.some((k) => k.pola.test(p.teks)))) {
-    const isi = isiKotak(potongan, judul);
-    const nama = judul.teks.replace(/^\d{1,2}\.\s*/, '');
-    const [k] = isi ? cariKejadian([`${isi} ${nama}`], urutan).kejadian : [];
-    if (k) hasil.kejadian.push({ waktu: `${k.waktu}:00${zona}`, teks: nama, kunci: null });
+  // Semua kotak lain yang berisi tanggal dan jam tetap ditampilkan, apa pun judulnya, supaya bisa dipilih user.
+  for (const isi of potongan) {
+    if (terpakai.has(isi)) continue;
+    const [k] = cariKejadian([`${isi.teks} X`], urutan).kejadian;
+    if (k?.teks !== 'X') continue; // bukan potongan yang isinya hanya waktu
+    const judul = potongan
+      .filter((p) => p.halaman === isi.halaman && p.y - isi.y > 3 && p.y - isi.y < 30 && isi.x > p.x - 12 && isi.x < p.x + 90 && /[a-z]{3}/i.test(p.teks))
+      .sort((a, b) => a.y - b.y)[0];
+    hasil.kejadian.push({ waktu: `${k.waktu}:00${zona}`, teks: judul?.teks.replace(/^\d{1,2}\.\s*/, '') ?? '(kotak tanpa judul)', kunci: null });
   }
   hasil.kejadian.sort((a, b) => a.waktu.localeCompare(b.waktu));
   return hasil;
@@ -149,10 +152,6 @@ export function uraikanSof(baris, zonaManual = null, urutanManual = null) {
   return tandaiKosong(hasil);
 }
 
-export async function bacaSof(berkas, zonaManual, urutanManual) {
-  return bacaSofData(await readFile(berkas), zonaManual, urutanManual);
-}
-
 export async function bacaSofData(data, zonaManual, urutanManual) {
   const potongan = await potonganPdf(data);
   if (!potongan.length) {
@@ -169,15 +168,4 @@ export async function bacaSofData(data, zonaManual, urutanManual) {
   if (!zona) return { ...kosong, peringatan: [PESAN_ZONA] };
   if (arah.ambigu && !urutanManual) return { ...kosong, ambigu: arah.ambigu, peringatan: [`Tanggal ${arah.ambigu} bisa dibaca dua cara. Pilih artinya`] };
   return tandaiKosong({ ...h, ambigu: null });
-}
-
-// npm run baca -- contoh/sof-3-tidak-cocok.pdf
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  try {
-    if (!process.argv[2]) throw new Error('Contoh: npm run baca -- contoh/sof-3-tidak-cocok.pdf');
-    const h = await bacaSof(process.argv[2]);
-    console.log(`Kapal: ${h.kapal ?? '(tidak ditemukan)'}`);
-    console.table(h.kejadian.map((k) => ({ waktu: k.waktu, kejadian: k.teks, 'dipakai sebagai': k.kunci ?? '-' })));
-    for (const p of h.peringatan) console.log(`Peringatan: ${p}`);
-  } catch (e) { console.error(e.message); process.exitCode = 1; }
 }

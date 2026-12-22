@@ -11,8 +11,9 @@
     "rekam": "node --env-file-if-exists=.env src/cek-cakupan.js --jam 24",
     "kunjungan": "node --env-file-if-exists=.env src/kunjungan-pelabuhan.js",
     "start": "node src/server.js",
-    "baca": "node src/baca-sof.js",
+    "baca": "node src/baca-berkas.js",
     "audit": "node src/jalankan-audit.js",
+    "bangun": "node src/bangun.js",
     "ukur": "node src/ukur-format.js",
     "test": "node --test"
   },

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { bacaSof, uraikanKotak } from '../src/baca-sof.js';
+import { bacaSof } from '../src/baca-berkas.js';
+import { uraikanKotak } from '../src/baca-sof.js';
 
 const berkas = fileURLToPath(new URL('../contoh/sof-4-format-kotak.pdf', import.meta.url));
 const p = (teks, x, y) => ({ halaman: 1, teks, x, y });

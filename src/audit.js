@@ -63,3 +63,14 @@ export function auditSof({ kontrak, sof, ais }, toleransiMenit = TOLERANSI_MENIT
   hasil.status = hasil.alasan.length ? 'Perlu dicek' : 'Cocok';
   return hasil;
 }
+
+// Mengembalikan pesan kesalahan, atau null kalau ketentuannya bisa dihitung.
+export function periksaKontrak(k) {
+  const aturan = { laytimeJam: 'Laytime', tungguJam: 'Masa tunggu', dendaPerHari: 'Denda per hari' };
+  for (const [kunci, nama] of Object.entries(aturan)) {
+    if (typeof k?.[kunci] !== 'number' || !Number.isFinite(k[kunci]) || k[kunci] < 0) {
+      return `${nama} harus berupa angka 0 atau lebih`;
+    }
+  }
+  return null;
+}
