@@ -36,18 +36,20 @@ export async function barisPdf(data) {
   return baris;
 }
 
-export function uraikanSof(baris) {
+// zonaManual (contoh '+08:00') hanya dipakai kalau SOF tidak menuliskan zona waktunya.
+export function uraikanSof(baris, zonaManual = null) {
   const teks = baris.join('\n');
-  const hasil = { kapal: null, sof: {}, kejadian: [], peringatan: [] };
+  const hasil = { kapal: null, zona: null, sof: {}, kejadian: [], peringatan: [] };
   hasil.kapal = teks.match(/^Vessel\s+((?:M\.?T\.?|M\.?V\.?)[ .][^\n(]+)/im)?.[1].trim() ?? null;
 
   // Zona waktu tidak boleh ditebak, karena meleset 1 jam sudah mengubah tagihan.
   const z = teks.match(/\b(?:UTC|GMT)\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?/i);
-  if (!z) {
+  if (!z && !zonaManual) {
     hasil.peringatan.push('Zona waktu tidak ditemukan di SOF, isi manual sebelum menghitung');
     return hasil;
   }
-  const zona = `${z[1]}${z[2].padStart(2, '0')}:${z[3] ?? '00'}`;
+  const zona = z ? `${z[1]}${z[2].padStart(2, '0')}:${z[3] ?? '00'}` : zonaManual;
+  hasil.zona = zona;
 
   for (const b of baris) {
     const m = b.match(/^(\d{1,2})[ -]([A-Za-z]{3})[a-z]*[ -](\d{4})\s+(\d{2})[:.]?(\d{2})\s+(.+)$/);
@@ -71,10 +73,14 @@ export function uraikanSof(baris) {
   return hasil;
 }
 
-export async function bacaSof(berkas) {
-  const baris = await barisPdf(await readFile(berkas));
+export async function bacaSof(berkas, zonaManual) {
+  return bacaSofData(await readFile(berkas), zonaManual);
+}
+
+export async function bacaSofData(data, zonaManual) {
+  const baris = await barisPdf(data);
   if (!baris.length) throw new Error('PDF tidak berisi teks, kemungkinan hasil scan. Versi ini belum mendukung scan.');
-  return uraikanSof(baris);
+  return uraikanSof(baris, zonaManual);
 }
 
 // npm run baca -- contoh/sof-3-tidak-cocok.pdf

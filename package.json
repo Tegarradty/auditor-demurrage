@@ -10,11 +10,13 @@
     "cek": "node --env-file-if-exists=.env src/cek-cakupan.js",
     "rekam": "node --env-file-if-exists=.env src/cek-cakupan.js --jam 24",
     "kunjungan": "node --env-file-if-exists=.env src/kunjungan-pelabuhan.js",
+    "start": "node src/server.js",
     "baca": "node src/baca-sof.js",
     "audit": "node src/jalankan-audit.js",
     "test": "node --test"
   },
   "dependencies": {
+    "express": "^5.3.0",
     "unpdf": "^3.1.0"
   }
 }

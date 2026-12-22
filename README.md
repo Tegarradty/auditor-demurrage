@@ -20,9 +20,12 @@ Butuh Node.js 22.9 atau lebih baru.
 ```
 npm install
 npm test
+npm start
 npm run audit
 npm run baca -- contoh/sof-3-tidak-cocok.pdf
 ```
+
+Setelah `npm start`, buka http://localhost:3000.
 
 Untuk mengambil data kapal, salin `.env.example` menjadi `.env`, isi, lalu jalankan:
 
@@ -49,7 +52,7 @@ Balikpapan punya kunjungan tanker terbanyak pada November 2026:
 - [x] Baca PDF SOF berisi teks
 - [ ] Cocokkan dengan kunjungan kapal nyata
 - [ ] Baca SOF dengan format berbeda dan hasil scan
-- [ ] Tampilan web
+- [x] Tampilan web
 
 ## Batasan
 - AIS tidak menunjukkan jam NOR maupun bongkar muat, dan sinyalnya bisa hilang.

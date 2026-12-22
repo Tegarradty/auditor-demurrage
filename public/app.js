@@ -1,0 +1,165 @@
+const $ = (id) => document.getElementById(id);
+const JAM = 3_600_000;
+const JAM_SOF = ['tiba', 'nor', 'selesai', 'berangkat'];
+const JAM_AIS = ['tiba', 'berangkat'];
+const usd = (n) => `US$${n.toLocaleString('id-ID')}`;
+let pdfTerakhir = null;
+let urutan = 0; // supaya jawaban lama tidak menimpa pilihan yang lebih baru
+
+function pesan(teks) { $('pesan').textContent = teks ?? ''; $('pesan').hidden = !teks; }
+
+async function minta(url, opsi) {
+  const res = await fetch(url, opsi);
+  const isi = await res.json();
+  if (!res.ok) throw new Error(isi.pesan);
+  return isi;
+}
+
+// "2026-11-10T06:00:00+08:00" -> "2026-11-10T06:00", jam setempat apa adanya
+const keInput = (w) => w?.slice(0, 16) ?? '';
+const dariInput = (id) => ($(id).value ? `${$(id).value}:00${$('zona').value}` : undefined);
+
+async function bacaPdf(data, zona) {
+  const dok = await minta(`/api/baca${zona ? `?zona=${encodeURIComponent(zona)}` : ''}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: data,
+  });
+  return dok;
+}
+
+function isiSof(dok) {
+  $('kapal').textContent = dok.kapal ?? '';
+  for (const k of JAM_SOF) $(`sof-${k}`).value = keInput(dok.sof[k]);
+  if (dok.zona) {
+    if (![...$('zona').options].some((o) => o.value === dok.zona)) $('zona').add(new Option(`UTC${dok.zona}`, dok.zona));
+    $('zona').value = dok.zona;
+  } else $('zona').value = '';
+  pesan(dok.peringatan.join('. '));
+}
+
+async function hitung() {
+  const nomor = ++urutan;
+  if (!$('zona').value) { $('hasil').hidden = true; return pesan('Pilih zona waktu pelabuhan dulu.'); }
+  const angka = (id) => ($(id).value === '' ? null : Number($(id).value));
+  const isi = {
+    kontrak: { laytimeJam: angka('laytimeJam'), tungguJam: angka('tungguJam'), dendaPerHari: angka('dendaPerHari') },
+    sof: Object.fromEntries(JAM_SOF.map((k) => [k, dariInput(`sof-${k}`)])),
+    ais: Object.fromEntries(JAM_AIS.map((k) => [k, dariInput(`ais-${k}`)])),
+  };
+  try {
+    const h = await minta('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) });
+    if (nomor === urutan) tampilkan(h, isi);
+  } catch (e) { if (nomor === urutan) { $('hasil').hidden = true; pesan(e.message); } }
+}
+
+function tampilkan(h, isi) {
+  $('hasil').hidden = false;
+  $('hasil').className = { 'Perlu dicek': 'cek', 'Data kurang': 'kurang' }[h.status] ?? '';
+  $('status').textContent = h.status;
+  $('selisih').textContent = h.selisihDenda === null ? 'Belum bisa dibandingkan' : h.selisihDenda ? `Selisih ${usd(h.selisihDenda)}` : 'Tidak ada selisih denda';
+  $('alasan').textContent = h.alasan.join('\n') || 'Jam di SOF dan AIS berselisih paling banyak 60 menit.';
+  gambarGaris(h, isi);
+}
+
+function gambarGaris(h, { sof, ais, kontrak }) {
+  const wadah = $('garis');
+  wadah.replaceChildren();
+  document.querySelector('.kunci').hidden = !h.sof;
+  if (!h.sof) return;
+  const t = (w) => Date.parse(w);
+  const titik = [sof.tiba, sof.selesai, sof.berangkat, ais.tiba, ais.berangkat].filter(Boolean).map(t);
+  const awal = Math.min(...titik), akhir = Math.max(...titik);
+  const persen = (x) => `${Math.min(100, Math.max(0, (x - awal) / (akhir - awal) * 100))}%`;
+
+  const geser = (Number(sof.tiba.slice(-5, -3)) + Number(sof.tiba.slice(-2)) / 60) * (sof.tiba.at(-6) === '-' ? -JAM : JAM);
+  const hariMs = 24 * JAM;
+  const langkah = Math.max(1, Math.ceil((akhir - awal) / hariMs / 6));
+  for (let d = Math.ceil((awal + geser) / hariMs) * hariMs; d - geser < akhir; d += langkah * hariMs) {
+    const el = document.createElement('span');
+    el.className = 'hari';
+    el.style.left = persen(d - geser);
+    el.textContent = new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    wadah.append(el);
+  }
+  const selesai = t(sof.selesai);
+  for (const [nama, hasil] of [['SOF', h.sof], ['AIS', h.ais]]) {
+    if (!hasil) continue;
+    const mulai = selesai - hasil.terpakaiJam * JAM;
+    const batas = selesai - hasil.lebihJam * JAM;
+    const jalur = document.createElement('div');
+    jalur.className = 'jalur';
+    const p = document.createElement('p'), kiri = document.createElement('span'), kanan = document.createElement('strong');
+    const rapi = (n) => (Math.round(n * 10) / 10).toLocaleString('id-ID');
+    kiri.textContent = `${nama}: terpakai ${rapi(hasil.terpakaiJam)} jam, lewat ${rapi(hasil.lebihJam)} jam`;
+    kanan.textContent = usd(hasil.denda);
+    p.append(kiri, kanan);
+    const batang = document.createElement('div');
+    batang.className = 'batang';
+    for (const [kelas, a, b] of [['tunggu', mulai - kontrak.tungguJam * JAM, mulai], ['laytime', mulai, batas], ['denda', batas, selesai]]) {
+      if (b <= a) continue;
+      const i = document.createElement('i');
+      i.className = kelas;
+      i.style.left = persen(a);
+      i.style.right = `calc(100% - ${persen(b)})`;
+      batang.append(i);
+    }
+    jalur.append(p, batang);
+    wadah.append(jalur);
+  }
+}
+
+function tandaiContoh(tombol) {
+  for (const b of $('daftar-contoh').children) b.setAttribute('aria-pressed', String(b === tombol));
+}
+
+async function pakaiContoh(k, tombol) {
+  const nomor = ++urutan;
+  tandaiContoh(tombol);
+  try {
+    const data = await (await fetch(`/contoh/${k.berkas}`)).arrayBuffer();
+    const dok = await bacaPdf(data);
+    if (nomor !== urutan) return;
+    pdfTerakhir = data;
+    isiSof(dok);
+    for (const j of JAM_AIS) $(`ais-${j}`).value = keInput(k.ais[j]);
+    for (const j of ['laytimeJam', 'tungguJam', 'dendaPerHari']) $(j).value = k.kontrak[j];
+    await hitung();
+  } catch (e) { pesan(e.message); }
+}
+
+$('berkas').addEventListener('change', async (ev) => {
+  const berkas = ev.target.files[0];
+  ev.target.value = '';
+  if (!berkas) return;
+  const nomor = ++urutan;
+  tandaiContoh(null);
+  $('hasil').hidden = true;
+  try {
+    const data = await berkas.arrayBuffer();
+    const dok = await bacaPdf(data);
+    if (nomor !== urutan) return;
+    pdfTerakhir = data;
+    isiSof(dok);
+    for (const j of JAM_AIS) $(`ais-${j}`).value = '';
+    if (!dok.peringatan.length) pesan('SOF terbaca. Isi jam AIS dan ketentuan kontrak, lalu tekan Hitung selisih.');
+  } catch (e) { pesan(e.message); }
+});
+
+// SOF tanpa zona waktu dibaca ulang setelah user memilih zonanya.
+$('zona').addEventListener('change', async () => {
+  if (!pdfTerakhir || !$('zona').value || JAM_SOF.some((k) => $(`sof-${k}`).value)) return;
+  try { isiSof(await bacaPdf(pdfTerakhir, $('zona').value)); } catch (e) { pesan(e.message); }
+});
+// Hasil lama diredupkan supaya tidak disangka hasil dari angka yang baru diketik.
+$('form').addEventListener('input', () => $('hasil').classList.add('basi'));
+$('form').addEventListener('submit', (ev) => { ev.preventDefault(); pesan(); hitung(); });
+
+const kasus = await minta('/contoh/kasus.json');
+const nama = ['Normal', 'Terlambat', 'Tidak cocok'];
+kasus.forEach((k, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = nama[i] ?? k.kapal;
+  b.addEventListener('click', () => pakaiContoh(k, b));
+  $('daftar-contoh').append(b);
+});
+await pakaiContoh(kasus.at(-1), $('daftar-contoh').lastElementChild);

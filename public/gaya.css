@@ -1,0 +1,64 @@
+:root{--air:#e9f0ef;--kertas:#fbfcfa;--tinta:#10263b;--redup:#4f6474;--garis:#c3d0d2;--laut:#2b6a8a;--suar:#cf4a1f;--tunggu:#a9bac0;--aman:#22694a;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--air);color:var(--tinta);font:17px/1.5 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+header,main,footer{max-width:1040px;margin:auto;padding-inline:20px}
+header{padding-top:36px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;font-weight:600}
+header p{margin:0;max-width:60ch;color:var(--redup)}
+h2{font-size:21px;margin:0 0 4px;font-weight:600}
+h2 span{color:var(--redup);font-weight:400}
+.sumber{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin:28px 0 16px}
+.contoh span{display:block;color:var(--redup);margin-bottom:6px}
+#daftar-contoh{display:flex;flex-wrap:wrap;gap:8px}
+button,.unggah{font:inherit;min-height:44px;padding:9px 16px;border:1px solid var(--tinta);border-radius:4px;background:var(--kertas);color:var(--tinta);cursor:pointer}
+button:hover,.unggah:hover{background:#dbe6e5}
+button[aria-pressed=true],button[type=submit]{background:var(--tinta);color:#fff}
+button[type=submit]:hover{background:#1d3d5c}
+.unggah input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.unggah:focus-within{outline:3px solid var(--laut);outline-offset:2px}
+#pesan{margin:0 0 16px;padding:12px 16px;background:#fff3d6;border:1px solid #d9b65c;border-radius:4px}
+#hasil{background:var(--kertas);border-radius:6px;padding:24px;margin-bottom:20px}
+.putusan p{margin:0}
+#status{font-weight:600;font-size:19px;color:var(--aman)}
+.cek #status{color:var(--suar)}.kurang #status{color:var(--redup)}
+#selisih{font-size:clamp(34px,7vw,58px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+#alasan{color:var(--redup);margin-top:6px!important;white-space:pre-line}
+#garis{position:relative;margin:28px 0 8px;padding-top:26px}
+.hari{position:absolute;top:0;bottom:0;border-left:1px dashed var(--garis);padding-left:5px;font-size:14px;color:var(--redup);white-space:nowrap}
+.jalur{position:relative;margin-bottom:16px}
+.jalur p{position:relative;margin:0 0 4px;display:flex;justify-content:space-between;gap:12px}
+.jalur p span{background:var(--kertas);padding-right:6px}
+.jalur strong{font-variant-numeric:tabular-nums;background:var(--kertas);padding-left:6px;font-weight:600}
+.batang{position:relative;height:30px;background:#e3eaea}
+.batang i{position:absolute;top:0;bottom:0}
+.tunggu{--w:var(--tunggu)}.laytime{--w:var(--laut)}.denda{--w:var(--suar)}
+.batang i,.kunci li::before{background:var(--w)}
+.kunci{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin:0;padding:0;font-size:15px;color:var(--redup)}
+.kunci li::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+form{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:20px}
+form section{background:var(--kertas);border-radius:6px;padding:24px}
+.bantuan{margin:0 0 12px;color:var(--redup)}
+.gulir{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-weight:400;padding:8px 10px 8px 0;white-space:nowrap}
+thead th{color:var(--redup);border-bottom:1px solid var(--garis)}
+td{padding:6px 10px 6px 0}
+.kosong{color:var(--redup);font-size:15px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid #7f929c;border-radius:4px;background:#fff;color:var(--tinta)}
+td input{min-width:0;padding-inline:8px 6px}
+td:last-child{padding-right:0}
+.basi{opacity:.45}
+.kontrak{display:grid;gap:12px;margin:12px 0 18px}
+.kontrak label{color:var(--redup)}
+footer{padding-block:28px 40px;color:var(--redup);font-size:15px}
+@media(max-width:900px){form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){
+  form section,#hasil{padding:18px}
+  thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  tbody,tr,tbody th,td{display:block;padding:0}
+  tr{padding:12px 0;border-top:1px solid var(--garis)}
+  tbody th{font-weight:600}
+  td::before{content:attr(data-sumber);display:block;color:var(--redup);font-size:15px;margin-top:6px}
+  td.kosong{display:none}
+}
