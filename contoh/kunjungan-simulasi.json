@@ -1,0 +1,38 @@
+[
+  {
+    "simulasi": true,
+    "start": "2026-11-01T21:34:00.000Z",
+    "end": "2026-11-03T12:14:00.000Z",
+    "vessel": {
+      "name": "MT CONTOH SATU",
+      "ssvid": null
+    }
+  },
+  {
+    "simulasi": true,
+    "start": "2026-11-04T23:36:00.000Z",
+    "end": "2026-11-07T08:33:00.000Z",
+    "vessel": {
+      "name": "MT CONTOH DUA",
+      "ssvid": null
+    }
+  },
+  {
+    "simulasi": true,
+    "start": "2026-11-10T03:00:00.000Z",
+    "end": "2026-11-12T08:50:00.000Z",
+    "vessel": {
+      "name": "MT CONTOH TIGA",
+      "ssvid": null
+    }
+  },
+  {
+    "simulasi": true,
+    "start": "2026-11-17T22:00:00.000Z",
+    "end": "2026-11-20T05:06:00.000Z",
+    "vessel": {
+      "name": "MT CONTOH EMPAT",
+      "ssvid": null
+    }
+  }
+]

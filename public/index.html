@@ -26,15 +26,17 @@
 
   <form id="form" novalidate>
     <section>
-      <h2>Waktu kejadian <span id="kapal"></span></h2>
+      <h2>Waktu kejadian</h2>
       <p class="bantuan">Cek hasil bacaan PDF dan perbaiki kalau ada yang salah.</p>
+      <div class="cari"><label>Nama kapal<input id="kapal" type="text" maxlength="100" autocomplete="off"></label><button type="button" id="cari">Cari di data AIS</button></div>
+      <div id="kandidat" role="status"></div>
       <div class="gulir"><table>
         <thead><tr><th>Kejadian</th><th>Menurut SOF</th><th>Menurut AIS</th></tr></thead>
         <tbody>
-          <tr><th><label for="sof-tiba">Tiba</label></th><td data-sumber="Menurut SOF"><input id="sof-tiba" type="datetime-local"></td><td data-sumber="Menurut AIS"><input id="ais-tiba" type="datetime-local" aria-label="Tiba menurut AIS"></td></tr>
-          <tr><th><label for="sof-nor">NOR dikirim</label></th><td data-sumber="Menurut SOF"><input id="sof-nor" type="datetime-local"></td><td class="kosong">tidak terlihat di AIS</td></tr>
-          <tr><th><label for="sof-selesai">Selang dilepas</label></th><td data-sumber="Menurut SOF"><input id="sof-selesai" type="datetime-local"></td><td class="kosong">tidak terlihat di AIS</td></tr>
-          <tr><th><label for="sof-berangkat">Berangkat</label></th><td data-sumber="Menurut SOF"><input id="sof-berangkat" type="datetime-local"></td><td data-sumber="Menurut AIS"><input id="ais-berangkat" type="datetime-local" aria-label="Berangkat menurut AIS"></td></tr>
+          <tr><th><label for="sof-tiba">Tiba</label></th><td data-sumber="Menurut SOF"><input id="sof-tiba" type="datetime-local"><small></small></td><td data-sumber="Menurut AIS"><input id="ais-tiba" type="datetime-local" aria-label="Tiba menurut AIS"><small></small></td></tr>
+          <tr><th><label for="sof-nor">NOR dikirim</label></th><td data-sumber="Menurut SOF"><input id="sof-nor" type="datetime-local"><small></small></td><td class="kosong">tidak terlihat di AIS</td></tr>
+          <tr><th><label for="sof-selesai">Selang dilepas</label></th><td data-sumber="Menurut SOF"><input id="sof-selesai" type="datetime-local"><small></small></td><td class="kosong">tidak terlihat di AIS</td></tr>
+          <tr><th><label for="sof-berangkat">Berangkat</label></th><td data-sumber="Menurut SOF"><input id="sof-berangkat" type="datetime-local"><small></small></td><td data-sumber="Menurut AIS"><input id="ais-berangkat" type="datetime-local" aria-label="Berangkat menurut AIS"><small></small></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -50,7 +52,7 @@
     </section>
   </form>
 </main>
-<footer>Proyek portofolio independen. Hasilnya penanda untuk diperiksa, bukan bukti kesalahan. Data contoh adalah simulasi.</footer>
+<footer>Proyek portofolio independen. Hasilnya penanda untuk diperiksa, bukan bukti kesalahan. Data contoh adalah simulasi. Riwayat kunjungan kapal: <a href="https://globalfishingwatch.org">Global Fishing Watch</a>.</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

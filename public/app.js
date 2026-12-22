@@ -27,13 +27,66 @@ async function bacaPdf(data, zona) {
 }
 
 function isiSof(dok) {
-  $('kapal').textContent = dok.kapal ?? '';
+  $('kapal').value = dok.kapal ?? '';
+  $('kandidat').replaceChildren();
   for (const k of JAM_SOF) $(`sof-${k}`).value = keInput(dok.sof[k]);
   if (dok.zona) {
     if (![...$('zona').options].some((o) => o.value === dok.zona)) $('zona').add(new Option(`UTC${dok.zona}`, dok.zona));
     $('zona').value = dok.zona;
   } else $('zona').value = '';
   pesan(dok.peringatan.join('. '));
+  tulisTanggal();
+}
+
+// Kolom tanggal mengikuti bahasa browser (bulan bisa di depan), jadi ditulis ulang dengan nama bulan.
+function tulisTanggal() {
+  for (const el of document.querySelectorAll('input[type=datetime-local]')) {
+    el.nextElementSibling.textContent = el.value
+      ? new Date(`${el.value}Z`).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) : '';
+  }
+}
+
+// Jam UTC dari data AIS -> jam setempat pelabuhan untuk kolom input
+function keSetempat(iso) {
+  const [, tanda, j, m] = $('zona').value.match(/([+-])(\d\d):(\d\d)/);
+  return new Date(Date.parse(iso) + (tanda === '-' ? -1 : 1) * (Number(j) * 60 + Number(m)) * 60_000).toISOString().slice(0, 16);
+}
+
+function pakaiKunjungan(k) {
+  $('ais-tiba').value = keSetempat(k.tiba);
+  $('ais-berangkat').value = keSetempat(k.berangkat);
+  tulisTanggal();
+  tulisKandidat(`Jam AIS dari kunjungan ${k.kapal} di ${k.pelabuhan}${k.simulasi ? ' (simulasi)' : ''}.`);
+  $('hasil').classList.add('basi');
+  if ($('laytimeJam').value && $('tungguJam').value && $('dendaPerHari').value) { pesan(); return hitung(); }
+  pesan('Jam AIS sudah terisi. Isi ketentuan kontrak, lalu tekan Hitung selisih.');
+}
+
+function tulisKandidat(teks, daftar = []) {
+  const p = document.createElement('p');
+  p.textContent = teks;
+  $('kandidat').replaceChildren(p, ...daftar.map((k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const tgl = (w) => new Date(`${keSetempat(w)}Z`).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+    b.textContent = `${k.kapal}, ${k.pelabuhan}${k.simulasi ? ' (simulasi)' : ''}: tiba ${tgl(k.tiba)}, berangkat ${tgl(k.berangkat)}`;
+    b.addEventListener('click', () => pakaiKunjungan(k));
+    return b;
+  }));
+}
+
+async function cari() {
+  const nomor = ++urutan;
+  if (!$('zona').value) return tulisKandidat('Pilih zona waktu pelabuhan dulu.');
+  try {
+    const daftar = await minta('/api/cari', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kapal: $('kapal').value, tiba: dariInput('sof-tiba') }) });
+    if (nomor !== urutan) return;
+    const sama = daftar.filter((k) => k.sama);
+    // Hanya diisi otomatis kalau namanya persis sama dan cuma ada satu.
+    if (sama.length === 1) return await pakaiKunjungan(sama[0]);
+    if (daftar.length) return tulisKandidat(sama.length ? 'Ada beberapa kunjungan. Pilih yang sesuai:' : 'Nama persis tidak ditemukan. Ini yang mirip, pilih hanya kalau benar kapalnya:', daftar);
+    tulisKandidat('Tidak ditemukan kunjungan kapal ini dalam 3 hari dari jam tiba di SOF. Isi jam AIS manual, atau ambil data periode itu dengan npm run kunjungan.');
+  } catch (e) { if (nomor === urutan) tulisKandidat(e.message); }
 }
 
 async function hitung() {
@@ -66,7 +119,7 @@ function gambarGaris(h, { sof, ais, kontrak }) {
   document.querySelector('.kunci').hidden = !h.sof;
   if (!h.sof) return;
   const t = (w) => Date.parse(w);
-  const titik = [sof.tiba, sof.selesai, sof.berangkat, ais.tiba, ais.berangkat].filter(Boolean).map(t);
+  const titik = [sof.tiba, sof.selesai, sof.berangkat, ...(h.ais ? [ais.tiba, ais.berangkat] : [])].filter(Boolean).map(t);
   const awal = Math.min(...titik), akhir = Math.max(...titik);
   const persen = (x) => `${Math.min(100, Math.max(0, (x - awal) / (akhir - awal) * 100))}%`;
 
@@ -122,8 +175,19 @@ async function pakaiContoh(k, tombol) {
     isiSof(dok);
     for (const j of JAM_AIS) $(`ais-${j}`).value = keInput(k.ais[j]);
     for (const j of ['laytimeJam', 'tungguJam', 'dendaPerHari']) $(j).value = k.kontrak[j];
+    tulisTanggal();
     await hitung();
   } catch (e) { pesan(e.message); }
+}
+
+// Data dari dokumen lama tidak boleh tersisa kalau dokumen baru gagal dibaca.
+function kosongkan() {
+  pdfTerakhir = null;
+  $('hasil').hidden = true;
+  $('kandidat').replaceChildren();
+  for (const id of ['kapal', 'zona', 'laytimeJam', 'dendaPerHari', ...JAM_SOF.map((k) => `sof-${k}`), ...JAM_AIS.map((k) => `ais-${k}`)]) $(id).value = '';
+  tulisTanggal();
+  pesan();
 }
 
 $('berkas').addEventListener('change', async (ev) => {
@@ -132,7 +196,7 @@ $('berkas').addEventListener('change', async (ev) => {
   if (!berkas) return;
   const nomor = ++urutan;
   tandaiContoh(null);
-  $('hasil').hidden = true;
+  kosongkan();
   try {
     const data = await berkas.arrayBuffer();
     const dok = await bacaPdf(data);
@@ -140,17 +204,25 @@ $('berkas').addEventListener('change', async (ev) => {
     pdfTerakhir = data;
     isiSof(dok);
     for (const j of JAM_AIS) $(`ais-${j}`).value = '';
-    if (!dok.peringatan.length) pesan('SOF terbaca. Isi jam AIS dan ketentuan kontrak, lalu tekan Hitung selisih.');
+    // Kontrak tidak tertulis di SOF, jadi angka dari dokumen sebelumnya tidak boleh terbawa.
+    for (const j of ['laytimeJam', 'dendaPerHari']) $(j).value = '';
+    tulisTanggal();
+    if (dok.kapal && dok.sof.tiba) await cari();
   } catch (e) { pesan(e.message); }
 });
 
 // SOF tanpa zona waktu dibaca ulang setelah user memilih zonanya.
 $('zona').addEventListener('change', async () => {
   if (!pdfTerakhir || !$('zona').value || JAM_SOF.some((k) => $(`sof-${k}`).value)) return;
-  try { isiSof(await bacaPdf(pdfTerakhir, $('zona').value)); } catch (e) { pesan(e.message); }
+  try {
+    const dok = await bacaPdf(pdfTerakhir, $('zona').value);
+    isiSof(dok);
+    if (dok.kapal && dok.sof.tiba) await cari();
+  } catch (e) { pesan(e.message); }
 });
 // Hasil lama diredupkan supaya tidak disangka hasil dari angka yang baru diketik.
-$('form').addEventListener('input', () => $('hasil').classList.add('basi'));
+$('form').addEventListener('input', () => { $('hasil').classList.add('basi'); tulisTanggal(); });
+$('cari').addEventListener('click', cari);
 $('form').addEventListener('submit', (ev) => { ev.preventDefault(); pesan(); hitung(); });
 
 const kasus = await minta('/contoh/kasus.json');

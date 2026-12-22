@@ -3,6 +3,7 @@ import express from 'express';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { auditSof } from './audit.js';
 import { bacaSofData } from './baca-sof.js';
+import { cariKunjungan, muatKunjungan } from './cari-kunjungan.js';
 
 const akar = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const ZONA_SAH = /^[+-](0\d|1[0-4]):(00|30|45)$/;
@@ -17,7 +18,7 @@ function periksaKontrak(k) {
   return null;
 }
 
-export function buatApp() {
+export function buatApp(folderData = new URL('../data/', import.meta.url)) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.static(akar('public')));
@@ -42,6 +43,19 @@ export function buatApp() {
     const salah = periksaKontrak(kontrak);
     if (salah) return res.status(400).json({ pesan: salah });
     res.json(auditSof({ kontrak, sof, ais }));
+  });
+
+  app.post('/api/cari', express.json({ limit: '20kb' }), async (req, res) => {
+    const { kapal, tiba } = req.body ?? {};
+    if (typeof kapal !== 'string' || !kapal.trim()) return res.status(400).json({ pesan: 'Isi nama kapal dulu' });
+    if (Number.isNaN(Date.parse(tiba))) return res.status(400).json({ pesan: 'Isi jam tiba di SOF dan zona waktu dulu' });
+    try {
+      const semua = await muatKunjungan(folderData, new URL('../contoh/kunjungan-simulasi.json', import.meta.url));
+      res.json(cariKunjungan(semua, kapal.slice(0, 100), tiba));
+    } catch (e) {
+      console.error(e);
+      res.status(500).json({ pesan: 'Data kunjungan di folder data tidak bisa dibaca. Coba ambil ulang dengan npm run kunjungan.' });
+    }
   });
 
   app.use((err, req, res, next) => {

@@ -50,8 +50,10 @@ Balikpapan punya kunjungan tanker terbanyak pada November 2026:
 - [x] Hitung demurrage dasar
 - [x] Cocokkan SOF dengan AIS (simulasi)
 - [x] Baca PDF SOF berisi teks
-- [ ] Cocokkan dengan kunjungan kapal nyata
-- [ ] Baca SOF dengan format berbeda dan hasil scan
+- [x] Cari jam AIS otomatis dari riwayat kunjungan
+- [ ] Uji dengan SOF asli
+- [x] Baca SOF format kotak berisi teks
+- [ ] Baca SOF hasil scan
 - [x] Tampilan web
 
 ## Batasan

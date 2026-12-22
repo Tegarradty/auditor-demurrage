@@ -48,6 +48,12 @@ td{padding:6px 10px 6px 0}
 input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid #7f929c;border-radius:4px;background:#fff;color:var(--tinta)}
 td input{min-width:0;padding-inline:8px 6px}
 td:last-child{padding-right:0}
+td small{display:block;color:var(--redup);font-size:14px;min-height:21px;margin-top:2px}
+td{vertical-align:top}tbody th,.kosong{vertical-align:top;padding-top:16px}
+.cari{display:flex;gap:10px;align-items:end;margin-bottom:8px}.cari label{flex:1;color:var(--redup)}.cari button{white-space:nowrap}
+#kandidat{color:var(--redup)}#kandidat p{margin:4px 0}
+#kandidat button{display:block;width:100%;text-align:left;margin:6px 0}
+a{color:var(--laut)}
 .basi{opacity:.45}
 .kontrak{display:grid;gap:12px;margin:12px 0 18px}
 .kontrak label{color:var(--redup)}
@@ -58,7 +64,8 @@ footer{padding-block:28px 40px;color:var(--redup);font-size:15px}
   thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   tbody,tr,tbody th,td{display:block;padding:0}
   tr{padding:12px 0;border-top:1px solid var(--garis)}
-  tbody th{font-weight:600}
+  tbody th{font-weight:600;padding-top:0}
+  .cari{flex-wrap:wrap}.cari label{flex-basis:100%}
   td::before{content:attr(data-sumber);display:block;color:var(--redup);font-size:15px;margin-top:6px}
   td.kosong{display:none}
 }

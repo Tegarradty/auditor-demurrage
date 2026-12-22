@@ -4,6 +4,9 @@ import { hitungDemurrage } from './laytime.js';
 const MENIT = 60_000;
 export const TOLERANSI_MENIT = 60; // asumsi awal, perlu dibahas dengan praktisi
 
+// Lebih dari ini hampir pasti kunjungan lain atau salah tanggal, jadi dendanya tidak dibandingkan.
+export const BATAS_HARI = 3;
+
 const waktu = (w) => { const t = Date.parse(w); return Number.isNaN(t) ? null : t; };
 
 function jelaskanSelisih(kejadian, menit) {
@@ -36,6 +39,16 @@ export function auditSof({ kontrak, sof, ais }, toleransiMenit = TOLERANSI_MENIT
     if (a === null || b === null) continue;
     const menit = (a - b) / MENIT;
     if (Math.abs(menit) > toleransiMenit) hasil.alasan.push(jelaskanSelisih(kejadian, menit));
+  }
+
+  const jauh = ['tiba', 'berangkat'].some((k) => {
+    const [a, b] = [waktu(ais[k]), waktu(sof[k])];
+    return a !== null && b !== null && Math.abs(a - b) > BATAS_HARI * 24 * 60 * MENIT;
+  });
+  if (jauh) {
+    hasil.status = 'Perlu dicek';
+    hasil.alasan = [`Tanggal di SOF dan AIS terpaut lebih dari ${BATAS_HARI} hari. Cek apakah tanggal dan bulannya tertukar, atau ini kunjungan yang berbeda.`];
+    return hasil;
   }
 
   // Selisih kecil dianggap wajar, jadi NOR hanya digeser kalau jam tiba melewati toleransi.
