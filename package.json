@@ -1,0 +1,13 @@
+{
+  "name": "auditor-demurrage",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "cek": "node --env-file-if-exists=.env src/cek-cakupan.js",
+    "rekam": "node --env-file-if-exists=.env src/cek-cakupan.js --jam 24",
+    "kunjungan": "node --env-file-if-exists=.env src/kunjungan-pelabuhan.js",
+    "test": "node --test"
+  }
+}
