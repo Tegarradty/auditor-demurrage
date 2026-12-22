@@ -3,11 +3,18 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22.9" },
+  "engines": {
+    "node": ">=22.9"
+  },
   "scripts": {
     "cek": "node --env-file-if-exists=.env src/cek-cakupan.js",
     "rekam": "node --env-file-if-exists=.env src/cek-cakupan.js --jam 24",
     "kunjungan": "node --env-file-if-exists=.env src/kunjungan-pelabuhan.js",
+    "baca": "node src/baca-sof.js",
+    "audit": "node src/jalankan-audit.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "unpdf": "^3.1.0"
   }
 }

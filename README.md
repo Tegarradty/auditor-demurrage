@@ -1,3 +1,35 @@
+# Auditor Demurrage
+
+Membandingkan waktu di Statement of Facts (SOF) dengan data AIS, lalu menghitung selisih biaya demurrage yang perlu dicek.
+
+Proyek portofolio independen, tidak berafiliasi dengan perusahaan mana pun. Semua contoh SOF adalah data simulasi.
+
+## Contoh hasil
+```
+MT CONTOH TIGA (dibaca dari sof-3-tidak-cocok.pdf)
+  Status           : Perlu dicek
+  Denda menurut SOF: US$14.000
+  Denda menurut AIS: US$9.000
+  Selisih          : US$5.000
+  Catatan          : Jam tiba di SOF 5 jam lebih awal daripada AIS
+```
+
+## Menjalankan
+Butuh Node.js 22.9 atau lebih baru.
+
+```
+npm install
+npm test
+npm run audit
+npm run baca -- contoh/sof-3-tidak-cocok.pdf
+```
+
+Untuk mengambil data kapal, salin `.env.example` menjadi `.env`, isi, lalu jalankan:
+
+```
+npm run kunjungan -- "Balikpapan" 2026-11-01 2026-12-01
+```
+
 ## Kenapa Balikpapan
 Balikpapan punya kunjungan tanker terbanyak pada November 2026:
 
@@ -13,6 +45,17 @@ Balikpapan punya kunjungan tanker terbanyak pada November 2026:
 - [x] Ambil dan saring riwayat kunjungan
 - [x] Gabungkan kunjungan yang terpecah
 - [x] Hitung demurrage dasar
-- [ ] Cocokkan SOF dengan AIS
-- [ ] Baca PDF SOF
+- [x] Cocokkan SOF dengan AIS (simulasi)
+- [x] Baca PDF SOF berisi teks
+- [ ] Cocokkan dengan kunjungan kapal nyata
+- [ ] Baca SOF dengan format berbeda dan hasil scan
 - [ ] Tampilan web
+
+## Batasan
+- AIS tidak menunjukkan jam NOR maupun bongkar muat, dan sinyalnya bisa hilang.
+- Hasil audit adalah penanda "perlu dicek", bukan bukti kesalahan.
+- Aturan laytime masih sederhana. Pengecualian seperti cuaca dan hari libur belum dihitung.
+
+## Sumber data
+- [Global Fishing Watch](https://globalfishingwatch.org), untuk pemakaian non-komersial
+- [Open Waters AIS](https://openwaters.io/ais/)
