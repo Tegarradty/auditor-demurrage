@@ -3,7 +3,7 @@
 // Data tertinggal sekitar 3 hari. Tanggal akhir tidak ikut dihitung (UTC).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { PELABUHAN } from './pelabuhan.js';
+import { PELABUHAN, ZONA } from './pelabuhan.js';
 import { isTanker } from './cek-cakupan.js';
 import { gabungKunjungan } from './gabung-kunjungan.js';
 
@@ -37,13 +37,13 @@ export function dugaanTanker(vessel, mmsiTanker) {
   return /^M\.?T[. ]/i.test(vessel?.name ?? '') ? 'nama' : '';
 }
 
-const wib = (iso) => new Date(Date.parse(iso) + 7 * 3_600_000).toISOString().slice(0, 16).replace('T', ' ');
+const lokal = (iso, jam) => new Date(Date.parse(iso) + jam * 3_600_000).toISOString().slice(0, 16).replace('T', ' ');
 
-export function keBaris(e, mmsiTanker = new Set()) {
+export function keBaris(e, mmsiTanker = new Set(), zona = { nama: 'WIB', jam: 7 }) {
   const pv = e.port_visit ?? {};
   return {
     kapal: e.vessel?.name ?? '(tanpa nama)', mmsi: e.vessel?.ssvid,
-    'tiba (WIB)': wib(e.start), 'berangkat (WIB)': wib(e.end),
+    [`tiba (${zona.nama})`]: lokal(e.start, zona.jam), [`berangkat (${zona.nama})`]: lokal(e.end, zona.jam),
     jam: Number(pv.durationHrs ?? 0).toFixed(1), potongan: e.jumlahPotongan ?? 1,
     sandar: pv.intermediateAnchorage?.atDock ?? null, tanker: dugaanTanker(e.vessel, mmsiTanker),
   };
@@ -97,7 +97,7 @@ async function main() {
   await mkdir('data', { recursive: true });
   const berkas = `data/kunjungan-${nama.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}.json`;
   await writeFile(berkas, JSON.stringify(wajar, null, 2));
-  console.table(tanker.slice(0, 25).map((e) => keBaris(e, mmsiTanker)));
+  console.table(tanker.slice(0, 25).map((e) => keBaris(e, mmsiTanker, ZONA[nama])));
   console.log(`${nama}: ${semua.length} kunjungan mentah, ${gabungan.length} setelah digabung, ${wajar.length} wajar (${MIN_JAM}-${MAKS_JAM} jam), ${tanker.length} diduga tanker (${new Set(tanker.map((e) => e.vessel?.ssvid)).size} kapal).`);
   console.log(`Disimpan di ${berkas}`);
 }

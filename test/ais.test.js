@@ -31,6 +31,10 @@ test('baris kunjungan memakai WIB', () => {
   assert.equal(b.jam, '12.3');
   assert.equal(b['tiba (WIB)'], '2026-11-02 03:00');
 });
+test('Balikpapan memakai WITA', () => {
+  const b = keBaris(kunjungan('2026-11-01T20:00:00.000Z', 1), new Set(), { nama: 'WITA', jam: 8 });
+  assert.equal(b['tiba (WITA)'], '2026-11-02 04:00');
+});
 test('kunjungan bertahun-tahun, terlalu singkat, dan di luar periode dibuang', () => {
   const h = saring([
     kunjungan('2018-09-30T12:24:38Z', 71809.9), kunjungan('2026-11-05T00:00:00Z', 1),

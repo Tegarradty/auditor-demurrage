@@ -6,3 +6,11 @@ export const PELABUHAN = {
   Balikpapan: [-1.45, 116.65, -1.10, 117.05],
   'Singapura (cadangan)': [1.10, 103.55, 1.35, 104.10],
 };
+
+// Zona waktu setempat. SOF ditulis dalam waktu lokal, jadi tampilan harus sama.
+export const ZONA = {
+  'Tanjung Priok': { nama: 'WIB', jam: 7 },
+  Merak: { nama: 'WIB', jam: 7 },
+  Balikpapan: { nama: 'WITA', jam: 8 },
+  'Singapura (cadangan)': { nama: 'SGT', jam: 8 },
+};

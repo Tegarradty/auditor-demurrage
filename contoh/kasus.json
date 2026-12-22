@@ -1,0 +1,113 @@
+[
+  {
+    "simulasi": true,
+    "berkas": "sof-1-normal.pdf",
+    "kapal": "MT CONTOH SATU",
+    "kontrak": {
+      "laytimeJam": 36,
+      "tungguJam": 6,
+      "dendaPerHari": 12000,
+      "mataUang": "USD"
+    },
+    "sof": {
+      "tiba": "2026-11-02T05:30:00+08:00",
+      "nor": "2026-11-02T06:00:00+08:00",
+      "sandar": "2026-11-02T12:40:00+08:00",
+      "mulaiBongkar": "2026-11-02T14:10:00+08:00",
+      "selesai": "2026-11-03T18:00:00+08:00",
+      "berangkat": "2026-11-03T20:10:00+08:00"
+    },
+    "ais": {
+      "tiba": "2026-11-02T05:34:00+08:00",
+      "berangkat": "2026-11-03T20:14:00+08:00"
+    },
+    "kunci": {
+      "sof": {
+        "terpakaiJam": 30,
+        "lebihJam": 0,
+        "denda": 0
+      },
+      "ais": {
+        "terpakaiJam": 30,
+        "lebihJam": 0,
+        "denda": 0
+      },
+      "selisihDenda": 0,
+      "perluDicek": false
+    }
+  },
+  {
+    "simulasi": true,
+    "berkas": "sof-2-terlambat.pdf",
+    "kapal": "MT CONTOH DUA",
+    "kontrak": {
+      "laytimeJam": 36,
+      "tungguJam": 6,
+      "dendaPerHari": 12000,
+      "mataUang": "USD"
+    },
+    "sof": {
+      "tiba": "2026-11-05T07:30:00+08:00",
+      "nor": "2026-11-05T08:00:00+08:00",
+      "sandar": "2026-11-05T15:30:00+08:00",
+      "mulaiBongkar": "2026-11-05T17:00:00+08:00",
+      "selesai": "2026-11-07T14:00:00+08:00",
+      "berangkat": "2026-11-07T16:30:00+08:00"
+    },
+    "ais": {
+      "tiba": "2026-11-05T07:36:00+08:00",
+      "berangkat": "2026-11-07T16:33:00+08:00"
+    },
+    "kunci": {
+      "sof": {
+        "terpakaiJam": 48,
+        "lebihJam": 12,
+        "denda": 6000
+      },
+      "ais": {
+        "terpakaiJam": 48,
+        "lebihJam": 12,
+        "denda": 6000
+      },
+      "selisihDenda": 0,
+      "perluDicek": false
+    }
+  },
+  {
+    "simulasi": true,
+    "berkas": "sof-3-tidak-cocok.pdf",
+    "kapal": "MT CONTOH TIGA",
+    "kontrak": {
+      "laytimeJam": 36,
+      "tungguJam": 6,
+      "dendaPerHari": 24000,
+      "mataUang": "USD"
+    },
+    "sof": {
+      "tiba": "2026-11-10T06:00:00+08:00",
+      "nor": "2026-11-10T06:00:00+08:00",
+      "sandar": "2026-11-10T17:30:00+08:00",
+      "mulaiBongkar": "2026-11-10T19:10:00+08:00",
+      "selesai": "2026-11-12T14:00:00+08:00",
+      "berangkat": "2026-11-12T16:45:00+08:00"
+    },
+    "ais": {
+      "tiba": "2026-11-10T11:00:00+08:00",
+      "berangkat": "2026-11-12T16:50:00+08:00"
+    },
+    "kunci": {
+      "sof": {
+        "terpakaiJam": 50,
+        "lebihJam": 14,
+        "denda": 14000
+      },
+      "ais": {
+        "terpakaiJam": 45,
+        "lebihJam": 9,
+        "denda": 9000
+      },
+      "selisihDenda": 5000,
+      "perluDicek": true
+    }
+  }
+]
