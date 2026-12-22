@@ -23,7 +23,7 @@ test('zona waktu yang tidak tertulis tidak ditebak', () => {
 test('tanggal yang tidak ada diberi peringatan', () => {
   const h = uraikanSof(['Time zone UTC+8', '31 Nov 2026 06:00 Arrived at anchorage']);
   assert.equal(h.sof.tiba, undefined);
-  assert.match(h.peringatan[0], /tidak valid/);
+  assert.match(h.peringatan[0], /Tanggal tidak valid/);
 });
 test('selang dilepas dua kali memakai yang terakhir', () => {
   const h = uraikanSof(['Time zone UTC+8', '10 Nov 2026 06:00 Hoses off', '10 Nov 2026 09:00 Hoses off']);

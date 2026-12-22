@@ -31,3 +31,14 @@ test('tanggal kotak yang tidak valid diberi peringatan', () => {
   assert.equal(h.sof.sandar, undefined);
   assert.equal(h.peringatan.length, 1);
 });
+test('formulir 22 kotak: akhir laytime ditanyakan, tapi barisnya tersedia', async () => {
+  const h = await bacaSof(fileURLToPath(new URL('../contoh/sof-5-format-22-kotak.pdf', import.meta.url)), '+08:00');
+  assert.equal(h.kapal, 'MV CONTOH SEPULUH');
+  assert.equal(h.ambigu, null);
+  assert.equal(h.sof.tiba, '2026-11-22T05:00:00+08:00');
+  assert.equal(h.sof.nor, '2026-11-22T06:00:00+08:00');
+  assert.equal(h.sof.berangkat, '2026-11-25T15:45:00+08:00');
+  assert.equal(h.sof.selesai, undefined);
+  assert.deepEqual(h.peringatan, ['Jam "selesai" tidak ditemukan, isi manual']);
+  assert.equal(h.kejadian.find((k) => k.teks === 'Discharging completed').waktu, '2026-11-25T12:00:00+08:00');
+});

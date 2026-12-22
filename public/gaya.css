@@ -54,6 +54,10 @@ td{vertical-align:top}tbody th,.kosong{vertical-align:top;padding-top:16px}
 #kandidat{color:var(--redup)}#kandidat p{margin:4px 0}
 #kandidat button{display:block;width:100%;text-align:left;margin:6px 0}
 a{color:var(--laut)}
+#arti{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#pilih{margin:0 0 14px;padding:12px 14px;border:1px solid var(--garis);border-radius:4px}#pilih summary{cursor:pointer;min-height:28px}#pilih p{margin:6px 0;color:var(--redup)}
+.pilihan{display:grid;grid-template-columns:150px minmax(0,1fr) 160px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--garis)}
+.pilihan span:first-child{color:var(--redup);font-variant-numeric:tabular-nums}.pilihan span{overflow-wrap:anywhere}
 .basi{opacity:.45}
 .kontrak{display:grid;gap:12px;margin:12px 0 18px}
 .kontrak label{color:var(--redup)}
@@ -68,4 +72,5 @@ footer{padding-block:28px 40px;color:var(--redup);font-size:15px}
   .cari{flex-wrap:wrap}.cari label{flex-basis:100%}
   td::before{content:attr(data-sumber);display:block;color:var(--redup);font-size:15px;margin-top:6px}
   td.kosong{display:none}
+  .pilihan{grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 0}
 }

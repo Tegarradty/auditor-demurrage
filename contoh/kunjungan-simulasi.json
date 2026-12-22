@@ -34,5 +34,14 @@
       "name": "MT CONTOH EMPAT",
       "ssvid": null
     }
+  },
+  {
+    "simulasi": true,
+    "start": "2026-11-22T00:00:00.000Z",
+    "end": "2026-11-25T07:52:00.000Z",
+    "vessel": {
+      "name": "MV CONTOH SEPULUH",
+      "ssvid": null
+    }
   }
 ]

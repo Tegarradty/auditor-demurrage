@@ -17,6 +17,7 @@
     <label class="unggah" for="berkas">Unggah SOF (PDF)<input id="berkas" type="file" accept="application/pdf"></label>
   </section>
   <p id="pesan" role="status" hidden></p>
+  <div id="arti" hidden></div>
 
   <section id="hasil" aria-live="polite" hidden>
     <div class="putusan"><p id="status"></p><p id="selisih"></p><p id="alasan"></p></div>
@@ -28,6 +29,7 @@
     <section>
       <h2>Waktu kejadian</h2>
       <p class="bantuan">Cek hasil bacaan PDF dan perbaiki kalau ada yang salah.</p>
+      <details id="pilih" hidden><summary>Semua baris waktu di PDF</summary><p>Tentukan sendiri baris mana yang dipakai kalau hasil otomatisnya kosong atau salah.</p><div id="baris"></div></details>
       <div class="cari"><label>Nama kapal<input id="kapal" type="text" maxlength="100" autocomplete="off"></label><button type="button" id="cari">Cari di data AIS</button></div>
       <div id="kandidat" role="status"></div>
       <div class="gulir"><table>
@@ -35,7 +37,7 @@
         <tbody>
           <tr><th><label for="sof-tiba">Tiba</label></th><td data-sumber="Menurut SOF"><input id="sof-tiba" type="datetime-local"><small></small></td><td data-sumber="Menurut AIS"><input id="ais-tiba" type="datetime-local" aria-label="Tiba menurut AIS"><small></small></td></tr>
           <tr><th><label for="sof-nor">NOR dikirim</label></th><td data-sumber="Menurut SOF"><input id="sof-nor" type="datetime-local"><small></small></td><td class="kosong">tidak terlihat di AIS</td></tr>
-          <tr><th><label for="sof-selesai">Selang dilepas</label></th><td data-sumber="Menurut SOF"><input id="sof-selesai" type="datetime-local"><small></small></td><td class="kosong">tidak terlihat di AIS</td></tr>
+          <tr><th><label for="sof-selesai">Akhir laytime</label></th><td data-sumber="Menurut SOF"><input id="sof-selesai" type="datetime-local"><small></small></td><td class="kosong">tidak terlihat di AIS</td></tr>
           <tr><th><label for="sof-berangkat">Berangkat</label></th><td data-sumber="Menurut SOF"><input id="sof-berangkat" type="datetime-local"><small></small></td><td data-sumber="Menurut AIS"><input id="ais-berangkat" type="datetime-local" aria-label="Berangkat menurut AIS"><small></small></td></tr>
         </tbody>
       </table></div>
@@ -46,7 +48,7 @@
         <label>Laytime (jam)<input id="laytimeJam" type="number" min="0" step="any"></label>
         <label>Masa tunggu setelah NOR (jam)<input id="tungguJam" type="number" min="0" step="any"></label>
         <label>Denda per hari (US$)<input id="dendaPerHari" type="number" min="0" step="any"></label>
-        <label>Zona waktu pelabuhan<select id="zona"><option value="">Pilih zona</option><option value="+07:00">WIB (UTC+7)</option><option value="+08:00">WITA (UTC+8)</option><option value="+09:00">WIT (UTC+9)</option></select></label>
+        <label>Zona waktu pelabuhan<select id="zona"><option value="">Pilih zona</option><option value="+07:00">WIB (UTC+7) Jakarta</option><option value="+08:00">WITA (UTC+8) Balikpapan</option><option value="+09:00">WIT (UTC+9) Ambon</option></select></label>
       </div>
       <button type="submit">Hitung selisih</button>
     </section>

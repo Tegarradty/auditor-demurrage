@@ -4,6 +4,8 @@ const JAM_SOF = ['tiba', 'nor', 'selesai', 'berangkat'];
 const JAM_AIS = ['tiba', 'berangkat'];
 const usd = (n) => `US$${n.toLocaleString('id-ID')}`;
 let pdfTerakhir = null;
+let urutanTanggal = null; // 'dmy' atau 'mdy', dipilih user kalau tanggalnya bermakna ganda
+let kunjungan = null; // kunjungan AIS yang sedang dipakai, waktunya tidak terikat zona
 let urutan = 0; // supaya jawaban lama tidak menimpa pilihan yang lebih baru
 
 function pesan(teks) { $('pesan').textContent = teks ?? ''; $('pesan').hidden = !teks; }
@@ -20,7 +22,10 @@ const keInput = (w) => w?.slice(0, 16) ?? '';
 const dariInput = (id) => ($(id).value ? `${$(id).value}:00${$('zona').value}` : undefined);
 
 async function bacaPdf(data, zona) {
-  const dok = await minta(`/api/baca${zona ? `?zona=${encodeURIComponent(zona)}` : ''}`, {
+  const q = new URLSearchParams();
+  if (zona) q.set('zona', zona);
+  if (urutanTanggal) q.set('urutan', urutanTanggal);
+  const dok = await minta(`/api/baca?${q}`, {
     method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: data,
   });
   return dok;
@@ -34,15 +39,78 @@ function isiSof(dok) {
     if (![...$('zona').options].some((o) => o.value === dok.zona)) $('zona').add(new Option(`UTC${dok.zona}`, dok.zona));
     $('zona').value = dok.zona;
   } else $('zona').value = '';
-  pesan(dok.peringatan.join('. '));
+  // Kalau barisnya ada tapi istilahnya asing, arahkan user ke daftar pilihan.
+  const kosong = JAM_SOF.filter((k) => !dok.sof[k]);
+  const lain = dok.peringatan.filter((p) => !p.endsWith('tidak ditemukan, isi manual'));
+  pesan(dok.kejadian.length && kosong.length
+    ? [...lain, `${kosong.length} jam belum dikenali. Pilih barisnya di daftar "Semua baris waktu di PDF"`].join('. ')
+    : dok.peringatan.join('. '));
+  tanyaArti(dok.ambigu);
+  isiBaris(dok);
   tulisTanggal();
 }
+
+// 10/11/2026 bisa 10 November atau 11 Oktober. User yang menentukan, bukan aplikasi.
+function tanyaArti(ambigu) {
+  $('arti').hidden = !ambigu;
+  $('arti').replaceChildren();
+  if (!ambigu) return;
+  const [a, b, y] = ambigu.split(/[/.-]/).map(Number);
+  for (const [urut, hari, bulan] of [['dmy', a, b], ['mdy', b, a]]) {
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.textContent = `${ambigu} = ${new Date(Date.UTC(y < 100 ? 2000 + y : y, bulan - 1, hari)).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}`;
+    t.addEventListener('click', () => { urutanTanggal = urut; bacaUlang(); });
+    $('arti').append(t);
+  }
+}
+
+async function bacaUlang() {
+  const nomor = ++urutan;
+  try {
+    const dok = await bacaPdf(pdfTerakhir, $('zona').value);
+    if (nomor !== urutan) return;
+    isiSof(dok);
+    if (dok.kapal && dok.sof.tiba) await cari();
+  } catch (e) { pesan(e.message); }
+}
+
+function isiBaris(dok) {
+  $('pilih').hidden = !dok.kejadian.length;
+  $('pilih').open = JAM_SOF.some((k) => !dok.sof[k]);
+  const NAMA = { tiba: 'Tiba', nor: 'NOR dikirim', selesai: 'Akhir laytime', berangkat: 'Berangkat' };
+  $('baris').replaceChildren(...dok.kejadian.map((e) => {
+    const baris = document.createElement('div'), waktu = document.createElement('span'), teks = document.createElement('span'), pilih = document.createElement('select');
+    baris.className = 'pilihan';
+    waktu.textContent = tanggalRapi(keInput(e.waktu));
+    teks.textContent = e.teks;
+    pilih.setAttribute('aria-label', `Pakai "${e.teks}" sebagai`);
+    pilih.add(new Option('Tidak dipakai', ''));
+    for (const k of JAM_SOF) pilih.add(new Option(NAMA[k], k));
+    pilih.value = JAM_SOF.includes(e.kunci) && dok.sof[e.kunci] === e.waktu ? e.kunci : '';
+    pilih.dataset.lama = pilih.value;
+    pilih.addEventListener('change', () => {
+      const k = pilih.value, lama = pilih.dataset.lama;
+      for (const s of $('baris').querySelectorAll('select')) if (s !== pilih && k && s.value === k) { s.value = ''; s.dataset.lama = ''; }
+      if (lama) $(`sof-${lama}`).value = '';
+      if (k) $(`sof-${k}`).value = keInput(e.waktu);
+      pilih.dataset.lama = k;
+      tulisTanggal();
+      const kosong = JAM_SOF.filter((j) => !$(`sof-${j}`).value).map((j) => NAMA[j]);
+      pesan(kosong.length ? `Belum dipilih: ${kosong.join(', ')}` : '');
+      if (k === 'tiba' && $('kapal').value) cari();
+    });
+    baris.append(waktu, teks, pilih);
+    return baris;
+  }));
+}
+
+const tanggalRapi = (w) => new Date(`${w}Z`).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 
 // Kolom tanggal mengikuti bahasa browser (bulan bisa di depan), jadi ditulis ulang dengan nama bulan.
 function tulisTanggal() {
   for (const el of document.querySelectorAll('input[type=datetime-local]')) {
-    el.nextElementSibling.textContent = el.value
-      ? new Date(`${el.value}Z`).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) : '';
+    el.nextElementSibling.textContent = el.value ? tanggalRapi(el.value) : '';
   }
 }
 
@@ -53,13 +121,14 @@ function keSetempat(iso) {
 }
 
 function pakaiKunjungan(k) {
+  kunjungan = k;
   $('ais-tiba').value = keSetempat(k.tiba);
   $('ais-berangkat').value = keSetempat(k.berangkat);
   tulisTanggal();
   tulisKandidat(`Jam AIS dari kunjungan ${k.kapal} di ${k.pelabuhan}${k.simulasi ? ' (simulasi)' : ''}.`);
   $('hasil').classList.add('basi');
   if ($('laytimeJam').value && $('tungguJam').value && $('dendaPerHari').value) { pesan(); return hitung(); }
-  pesan('Jam AIS sudah terisi. Isi ketentuan kontrak, lalu tekan Hitung selisih.');
+  if (JAM_SOF.every((j) => $(`sof-${j}`).value)) pesan('Jam AIS sudah terisi. Isi ketentuan kontrak, lalu tekan Hitung selisih.');
 }
 
 function tulisKandidat(teks, daftar = []) {
@@ -167,6 +236,7 @@ function tandaiContoh(tombol) {
 async function pakaiContoh(k, tombol) {
   const nomor = ++urutan;
   tandaiContoh(tombol);
+  kosongkan();
   try {
     const data = await (await fetch(`/contoh/${k.berkas}`)).arrayBuffer();
     const dok = await bacaPdf(data);
@@ -174,6 +244,7 @@ async function pakaiContoh(k, tombol) {
     pdfTerakhir = data;
     isiSof(dok);
     for (const j of JAM_AIS) $(`ais-${j}`).value = keInput(k.ais[j]);
+    kunjungan = k.ais;
     for (const j of ['laytimeJam', 'tungguJam', 'dendaPerHari']) $(j).value = k.kontrak[j];
     tulisTanggal();
     await hitung();
@@ -183,6 +254,10 @@ async function pakaiContoh(k, tombol) {
 // Data dari dokumen lama tidak boleh tersisa kalau dokumen baru gagal dibaca.
 function kosongkan() {
   pdfTerakhir = null;
+  urutanTanggal = null;
+  kunjungan = null;
+  tanyaArti(null);
+  $('pilih').hidden = true;
   $('hasil').hidden = true;
   $('kandidat').replaceChildren();
   for (const id of ['kapal', 'zona', 'laytimeJam', 'dendaPerHari', ...JAM_SOF.map((k) => `sof-${k}`), ...JAM_AIS.map((k) => `ais-${k}`)]) $(id).value = '';
@@ -211,15 +286,16 @@ $('berkas').addEventListener('change', async (ev) => {
   } catch (e) { pesan(e.message); }
 });
 
-// SOF tanpa zona waktu dibaca ulang setelah user memilih zonanya.
+// Jam SOF adalah waktu setempat, jadi angkanya tetap. Jam AIS dihitung ulang karena asalnya UTC.
 $('zona').addEventListener('change', async () => {
-  if (!pdfTerakhir || !$('zona').value || JAM_SOF.some((k) => $(`sof-${k}`).value)) return;
-  try {
-    const dok = await bacaPdf(pdfTerakhir, $('zona').value);
-    isiSof(dok);
-    if (dok.kapal && dok.sof.tiba) await cari();
-  } catch (e) { pesan(e.message); }
+  if (!$('zona').value) return;
+  if (pdfTerakhir && JAM_SOF.every((k) => !$(`sof-${k}`).value)) return bacaUlang();
+  if (kunjungan) {
+    for (const k of JAM_AIS) if (kunjungan[k]) $(`ais-${k}`).value = keSetempat(kunjungan[k]);
+    tulisTanggal();
+  }
 });
+for (const k of JAM_AIS) $(`ais-${k}`).addEventListener('input', () => { kunjungan = null; });
 // Hasil lama diredupkan supaya tidak disangka hasil dari angka yang baru diketik.
 $('form').addEventListener('input', () => { $('hasil').classList.add('basi'); tulisTanggal(); });
 $('cari').addEventListener('click', cari);

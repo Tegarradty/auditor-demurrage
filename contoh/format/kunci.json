@@ -1,0 +1,53 @@
+[
+  {
+    "berkas": "a-titik-dua.pdf",
+    "kapal": "MT CONTOH LIMA",
+    "sof": {
+      "tiba": "2026-11-14T05:30:00+08:00",
+      "nor": "2026-11-14T06:00:00+08:00",
+      "selesai": "2026-11-15T22:15:00+08:00",
+      "berangkat": "2026-11-16T00:40:00+08:00"
+    }
+  },
+  {
+    "berkas": "b-judul-tanggal.pdf",
+    "kapal": "MT CONTOH ENAM",
+    "sof": {
+      "tiba": "2026-11-21T04:15:00+08:00",
+      "nor": "2026-11-21T04:30:00+08:00",
+      "selesai": "2026-11-22T19:35:00+08:00",
+      "berangkat": "2026-11-22T22:10:00+08:00"
+    }
+  },
+  {
+    "berkas": "c-am-pm.pdf",
+    "kapal": "MT CONTOH TUJUH",
+    "sof": {
+      "tiba": "2026-11-24T19:15:00+08:00",
+      "nor": "2026-11-24T19:45:00+08:00",
+      "selesai": "2026-11-27T00:30:00+08:00",
+      "berangkat": "2026-11-27T02:45:00+08:00"
+    }
+  },
+  {
+    "berkas": "d-tanggal-ambigu.pdf",
+    "kapal": "MT CONTOH DELAPAN",
+    "sof": {
+      "tiba": "2026-11-08T03:10:00+08:00",
+      "nor": "2026-11-08T03:40:00+08:00",
+      "selesai": "2026-11-09T16:30:00+08:00",
+      "berangkat": "2026-11-09T19:05:00+08:00"
+    },
+    "urutan": "dmy"
+  },
+  {
+    "berkas": "e-istilah-asing.pdf",
+    "kapal": "MT CONTOH SEMBILAN",
+    "sof": {
+      "tiba": "2026-11-28T07:05:00+08:00",
+      "nor": "2026-11-28T07:30:00+08:00",
+      "selesai": "2026-11-30T03:20:00+08:00",
+      "berangkat": "2026-11-30T05:45:00+08:00"
+    }
+  }
+]

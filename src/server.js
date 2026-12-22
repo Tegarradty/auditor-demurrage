@@ -30,8 +30,10 @@ export function buatApp(folderData = new URL('../data/', import.meta.url)) {
     }
     const zona = req.query.zona;
     if (zona !== undefined && !ZONA_SAH.test(zona)) return res.status(400).json({ pesan: 'Zona waktu tidak valid' });
+    const { urutan } = req.query;
+    if (urutan !== undefined && !['dmy', 'mdy'].includes(urutan)) return res.status(400).json({ pesan: 'Urutan tanggal tidak valid' });
     try {
-      res.json(await bacaSofData(req.body, zona));
+      res.json(await bacaSofData(req.body, zona, urutan));
     } catch (e) {
       const scan = e.message.startsWith('PDF tidak berisi teks');
       res.status(422).json({ pesan: scan ? e.message : 'PDF tidak bisa dibaca, mungkin rusak atau terkunci' });

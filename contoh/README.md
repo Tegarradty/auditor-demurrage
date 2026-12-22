@@ -12,3 +12,7 @@ Semua kapal, jam, dan muatan di folder ini karangan.
 `kasus.json` berisi isi SOF, data AIS simulasi, ketentuan kontrak, dan kunci jawabannya.
 Aturan: laytime 36 jam, mulai 6 jam setelah NOR, berhenti saat selang muatan dilepas.
 Untuk hitungan AIS, NOR tidak boleh lebih awal daripada jam tiba menurut AIS.
+
+`sof-5-format-22-kotak.pdf` memakai urutan kotak yang umum di formulir SOF standar, dengan desain buatan sendiri.
+Formulir itu tidak punya kotak "selang dilepas", jadi user memilih sendiri akhir laytime, biasanya "Discharging completed".
+Hujan 4 jam di dokumen itu belum dikurangkan, karena aturannya tergantung kontrak.

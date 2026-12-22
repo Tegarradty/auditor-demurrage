@@ -53,8 +53,13 @@ Balikpapan punya kunjungan tanker terbanyak pada November 2026:
 - [x] Cari jam AIS otomatis dari riwayat kunjungan
 - [ ] Uji dengan SOF asli
 - [x] Baca SOF format kotak berisi teks
+- [x] Pilih baris secara manual untuk format yang tidak dikenal
 - [ ] Baca SOF hasil scan
 - [x] Tampilan web
+
+## Uji format
+`npm run ukur` membaca 5 format SOF simulasi (20 jam penting): 16 terbaca otomatis, 4 ditanyakan ke user, 0 salah.
+Contohnya buatan sendiri, jadi angka ini belum mewakili SOF asli.
 
 ## Batasan
 - AIS tidak menunjukkan jam NOR maupun bongkar muat, dan sinyalnya bisa hilang.
