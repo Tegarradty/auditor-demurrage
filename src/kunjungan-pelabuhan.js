@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { PELABUHAN } from './pelabuhan.js';
 import { isTanker } from './cek-cakupan.js';
+import { gabungKunjungan } from './gabung-kunjungan.js';
 
 const URL_API = 'https://gateway.api.globalfishingwatch.org/v3/events';
 const PER_HALAMAN = 500;
@@ -43,7 +44,7 @@ export function keBaris(e, mmsiTanker = new Set()) {
   return {
     kapal: e.vessel?.name ?? '(tanpa nama)', mmsi: e.vessel?.ssvid,
     'tiba (WIB)': wib(e.start), 'berangkat (WIB)': wib(e.end),
-    jam: Number(pv.durationHrs ?? 0).toFixed(1),
+    jam: Number(pv.durationHrs ?? 0).toFixed(1), potongan: e.jumlahPotongan ?? 1,
     sandar: pv.intermediateAnchorage?.atDock ?? null, tanker: dugaanTanker(e.vessel, mmsiTanker),
   };
 }
@@ -89,14 +90,15 @@ async function main() {
     startDate, endDate, confidences: ['4'], geometry: poligon(PELABUHAN[nama]),
   }, process.env.GFW_TOKEN);
   const mmsiTanker = await bacaMmsiTanker();
-  const wajar = saring(semua, startDate, endDate);
+  const gabungan = gabungKunjungan(semua);
+  const wajar = saring(gabungan, startDate, endDate);
   const tanker = wajar.filter((e) => dugaanTanker(e.vessel, mmsiTanker));
 
   await mkdir('data', { recursive: true });
   const berkas = `data/kunjungan-${nama.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '')}.json`;
   await writeFile(berkas, JSON.stringify(wajar, null, 2));
   console.table(tanker.slice(0, 25).map((e) => keBaris(e, mmsiTanker)));
-  console.log(`${nama}: ${semua.length} kunjungan mentah, ${wajar.length} wajar (${MIN_JAM}-${MAKS_JAM} jam), ${tanker.length} diduga tanker.`);
+  console.log(`${nama}: ${semua.length} kunjungan mentah, ${gabungan.length} setelah digabung, ${wajar.length} wajar (${MIN_JAM}-${MAKS_JAM} jam), ${tanker.length} diduga tanker (${new Set(tanker.map((e) => e.vessel?.ssvid)).size} kapal).`);
   console.log(`Disimpan di ${berkas}`);
 }
 
